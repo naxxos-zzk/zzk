@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NaxxPanell - Free Fire Optimization Panel</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(270, 40%, 8%);
+            --foreground: hsl(0, 0%, 98%);
+            --card: hsl(270, 35%, 12%);
+            --card-foreground: hsl(0, 0%, 98%);
+            --primary: hsl(20, 100%, 59%);
+            --primary-foreground: hsl(270, 40%, 8%);
+            --secondary: hsl(262, 83%, 58%);
+            --secondary-foreground: hsl(0, 0%, 98%);
+            --muted: hsl(270, 30%, 18%);
+            --muted-foreground: hsl(0, 0%, 70%);
+            --border: hsl(270, 30%, 20%);
+            --radius: 0.75rem;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Auth Page Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-effect {
+            position: absolute;
+            width: 24rem;
+            height: 24rem;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .bg-effect-1 {
+            top: 25%;
+            left: 25%;
+            background-color: hsla(20, 100%, 59%, 0.2);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .bg-effect-2 {
+            bottom: 25%;
+            right: 25%;
+            background-color: hsla(262, 83%, 58%, 0.2);
+            animation: pulse-glow 2s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        .auth-content {
+            width: 100%;
+            max-width: 28rem;
+            position: relative;
+            z-index: 10;
+            animation: slide-up 0.5s ease-out;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            background-color: var(--card);
+            margin-bottom: 1rem;
+            box-shadow: 0 0 20px hsla(20, 100%, 59%, 0.5), 0 0 40px hsla(20, 100%, 59%, 0.3);
+        }
+
+        .logo-icon i {
+            width: 2.5rem;
+            height: 2.5rem;
+            color: var(--primary);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--muted-foreground);
+            font-size: 1.125rem;
+        }
+
+        .card {
+            background-color: var(--card);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid hsla(270, 30%, 20%, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header i {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            height: 3rem;
+            padding: 0 1rem;
+            text-align: center;
+            font-family: monospace;
+            font-size: 1.125rem;
+            letter-spacing: 0.1em;
+            background-color: var(--background);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--foreground);
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 3rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 0.5rem;
+            box-shadow: 0 0 20px hsla(20, 100%, 59%, 0.5), 0 0 40px hsla(20, 100%, 59%, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .card-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid hsla(270, 30%, 20%, 0.5);
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-container {
+                padding: 2rem;
+            }
+        }
+
+        .dashboard-header {
+            max-width: 80rem;
+            margin: 0 auto 2rem;
+        }
+
+        .dashboard-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-title {
+                font-size: 3rem;
+            }
+        }
+
+        .btn-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: transparent;
+            border: none;
+            border-radius: 0.5rem;
+            color: var(--foreground);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-icon:hover {
+            background-color: var(--card);
+        }
+
+        .btn-icon i {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .dashboard-content {
+            max-width: 80rem;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header i {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .section-header.primary i {
+            color: var(--primary);
+        }
+
+        .section-header.secondary i {
+            color: var(--secondary);
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .controls-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: hsla(270, 30%, 18%, 0.5);
+            border: 1px solid hsla(270, 30%, 20%, 0.3);
+        }
+
+        .control-label {
+            font-weight: 500;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--muted);
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Slider Control */
+        .slider-control {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: hsla(270, 30%, 18%, 0.5);
+            border: 1px solid hsla(270, 30%, 20%, 0.3);
+        }
+
+        .slider-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .slider-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: var(--muted);
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            margin-top: 0.5rem;
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 300px;
+        }
+
+        /* Activate Button */
+        .activate-section {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-activate {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 3rem;
+            height: 3.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: var(--foreground);
+            border: none;
+            border-radius: 0.5rem;
+            box-shadow: 0 0 20px hsla(20, 100%, 59%, 0.5), 0 0 40px hsla(20, 100%, 59%, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-activate:hover {
+            opacity: 0.9;
+        }
+
+        .btn-activate i {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .btn-activate {
+                width: auto;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .btn-activate {
+                width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes slide-up {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: slide-up 0.3s ease-out;
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Page -->
+    <div id="authPage" class="auth-container">
+        <div class="bg-effect bg-effect-1"></div>
+        <div class="bg-effect bg-effect-2"></div>
+
+        <div class="auth-content">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="shield"></i>
+                </div>
+                <h1>NaxxPanell</h1>
+                <p class="subtitle">Free Fire Optimization Panel</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i data-lucide="lock"></i>
+                    <h2>Access Required</h2>
+                </div>
+
+                <form id="authForm">
+                    <div class="form-group">
+                        <label for="accessKey">Access Key</label>
+                        <input 
+                            type="text" 
+                            id="accessKey" 
+                            placeholder="Enter your access key"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        Unlock Panel
+                    </button>
+                </form>
+
+                <div class="card-footer">
+                    Authorized access only • Powered by NaxxPanell
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="dashboard-container hidden">
+        <div class="dashboard-header">
+            <div class="dashboard-header-top">
+                <h1 class="dashboard-title">NaxxPanell</h1>
+                <button class="btn-icon" onclick="logout()">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+            <p class="subtitle">Free Fire Performance Optimizer</p>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- Performance Section -->
+            <div class="section">
+                <div class="card">
+                    <div class="section-header primary">
+                        <i data-lucide="activity"></i>
+                        <h2>Performance</h2>
+                    </div>
+
+                    <div class="controls-grid">
+                        <div>
+                            <div class="control-item">
+                                <span class="control-label">Remove Lag</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="removeLag">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="control-item" style="margin-top: 1rem;">
+                                <span class="control-label">Increase Performance</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="increasePerformance">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="control-item" style="margin-top: 1rem;">
+                                <span class="control-label">Remove Stuttering</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="removeStuttering">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="control-item" style="margin-top: 1rem;">
+                                <span class="control-label">120 FPS Mode</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="fps120">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="chart-container">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AimTrem Section -->
+            <div class="section">
+                <div class="card">
+                    <div class="section-header secondary">
+                        <i data-lucide="target"></i>
+                        <h2>AimTrem</h2>
+                    </div>
+
+                    <div class="control-item">
+                        <span class="control-label">Remove Shake</span>
+                        <label class="switch">
+                            <input type="checkbox" id="removeShake">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="control-item" style="margin-top: 1rem;">
+                        <span class="control-label">Improve Sensitivity</span>
+                        <label class="switch">
+                            <input type="checkbox" id="improveSensitivity">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="slider-control" style="margin-top: 1rem;">
+                        <div class="slider-header">
+                            <span class="control-label">Increase Precision</span>
+                            <span class="slider-value" id="precisionValue">5</span>
+                        </div>
+                        <input 
+                            type="range" 
+                            id="precisionSlider" 
+                            min="0" 
+                            max="10" 
+                            value="5"
+                        >
+                        <div class="slider-labels">
+                            <span>0</span>
+                            <span>10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activate Button -->
+            <div class="activate-section">
+                <button class="btn-activate" onclick="activateAll()">
+                    <i data-lucide="zap"></i>
+                    ACTIVATE FUNCTIONS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const VALID_KEY = 'NAX-FF7-00-ZZK';
+        const AUTH_KEY = 'naxxpanel_authenticated';
+
+        // Initialize
+        lucide.createIcons();
+        checkAuth();
+        initDashboard();
+
+        // Auth Functions
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const key = document.getElementById('accessKey').value;
+            const submitBtn = document.getElementById('submitBtn');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+
+            setTimeout(() => {
+                if (key === VALID_KEY) {
+                    localStorage.setItem(AUTH_KEY, 'true');
+                    showToast('Access Granted!', 'success');
+                    showDashboard();
+                } else {
+                    showToast('Invalid Access Key', 'error');
+                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Unlock Panel';
+            }, 1000);
+        });
+
+        function checkAuth() {
+            const isAuth = localStorage.getItem(AUTH_KEY);
+            if (isAuth === 'true') {
+                showDashboard();
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('authPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            lucide.createIcons();
+            updateChart();
+        }
+
+        function logout() {
+            localStorage.removeItem(AUTH_KEY);
+            showToast('Logged out successfully', 'success');
+            document.getElementById('dashboardPage').classList.add('hidden');
+            document.getElementById('authPage').classList.remove('hidden');
+            document.getElementById('accessKey').value = '';
+            lucide.createIcons();
+        }
+
+        // Dashboard Functions
+        function initDashboard() {
+            // Precision slider
+            const precisionSlider = document.getElementById('precisionSlider');
+            const precisionValue = document.getElementById('precisionValue');
+            
+            precisionSlider.addEventListener('input', function() {
+                precisionValue.textContent = this.value;
+            });
+
+            // FPS toggle
+            document.getElementById('fps120').addEventListener('change', updateChart);
+        }
+
+        function activateAll() {
+            document.getElementById('removeLag').checked = true;
+            document.getElementById('increasePerformance').checked = true;
+            document.getElementById('removeStuttering').checked = true;
+            document.getElementById('removeShake').checked = true;
+            document.getElementById('improveSensitivity').checked = true;
+            showToast('All functions activated!', 'success');
+        }
+
+        // Chart
+        let chart;
+        function updateChart() {
+            const ctx = document.getElementById('performanceChart');
+            if (!ctx) return;
+
+            const fps120 = document.getElementById('fps120').checked;
+            const maxFps = fps120 ? 120 : 60;
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['0s', '10s', '20s', '30s', '40s', '50s', '60s'],
+                    datasets: [{
+                        label: 'FPS',
+                        data: fps120 
+                            ? [120, 118, 120, 119, 120, 120, 119]
+                            : [60, 58, 60, 59, 60, 60, 59],
+                        borderColor: 'hsl(20, 100%, 59%)',
+                        backgroundColor: 'hsla(20, 100%, 59%, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: maxFps + 20,
+                            grid: {
+                                color: 'hsla(270, 30%, 20%, 0.3)'
+                            },
+                            ticks: {
+                                color: 'hsl(0, 0%, 70%)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'hsla(270, 30%, 20%, 0.3)'
+                            },
+                            ticks: {
+                                color: 'hsl(0, 0%, 70%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = toast ${type};
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
